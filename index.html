@@ -111,6 +111,28 @@
       background: linear-gradient(to bottom, #cfe6f7, #8fb8d6);
     }
 
+    /* copy note */
+    .copy-note {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #111;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .copy-note.show {
+      opacity: 1;
+    }
+
     /* loading screen */
     .loading {
       position: fixed;
@@ -259,11 +281,14 @@
   <nav class="toolbar">
     <a href="/">Home</a>
     <a href="https://discord.gg/nYBCMNNQFE" target="_blank" rel="noopener">Discord</a>
+    <a href="#" id="mc-btn">FunniCraft</a>
     <div class="wp-picker">
       <button type="button" class="wp-toggle" id="wp-toggle">Wallpaper &#9662;</button>
       <div class="wp-menu" id="wp-menu"></div>
     </div>
   </nav>
+
+  <div class="copy-note" id="copy-note" role="status"></div>
 
   <main class="page">
     <div class="float text">
@@ -390,6 +415,22 @@
       });
       document.addEventListener("click", function (e) {
         if (!menu.contains(e.target)) menu.classList.remove("open");
+      });
+
+      // ---- minecraft ip button ----
+      var serverIp = "funnicraft.funnihub.xyz";
+      var copyNote = document.getElementById("copy-note");
+      var noteTimer;
+      document.getElementById("mc-btn").addEventListener("click", function (e) {
+        e.preventDefault();
+        function failed() { prompt("Copy this and put it in Minecraft 26.3!", serverIp); }
+        if (!navigator.clipboard) return failed();
+        navigator.clipboard.writeText(serverIp).then(function () {
+          copyNote.textContent = "Put this in Minecraft 26.3!";
+          copyNote.classList.add("show");
+          clearTimeout(noteTimer);
+          noteTimer = setTimeout(function () { copyNote.classList.remove("show"); }, 3000);
+        }, failed);
       });
 
       // ---- click counter ----
