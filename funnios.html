@@ -178,11 +178,12 @@
       display: flex;
       flex-direction: column;
       left: 0 !important;
-      top: 28px !important;
+      top: 0 !important;
       width: 100% !important;
-      height: calc(100% - 28px - 92px);
+      height: 100%;
       border-radius: 0;
     }
+    .os:has(.os-window.open.max:not(.min)) :is(.os-bar, .os-dock) { visibility: hidden; }
     .os-window.max.min { display: none; }
     .os-window.max .os-body { flex: 1; max-height: none; min-height: 0; }
     #os-notes-win { width: min(480px, 92vw); }
@@ -232,7 +233,7 @@
     #term-out { white-space: pre-wrap; overflow-wrap: anywhere; }
     .term-line { display: flex; gap: 8px; }
     #term-in { flex: 1; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: 0; padding: 0; }
-    .os-pet { position: absolute; left: 40px; top: 100%; z-index: 5001; pointer-events: none; user-select: none; }
+    .os-pet { position: absolute; left: 40px; top: 100%; z-index: 8000; pointer-events: none; user-select: none; }
     .os-pet-head { position: absolute; left: 15%; top: 0; width: 70%; height: 45%; pointer-events: auto; cursor: grab; touch-action: none; }
     .os-pet.held .os-pet-head { cursor: grabbing; }
     .os-pet img { display: block; height: 80px; image-rendering: pixelated; }
@@ -813,12 +814,11 @@
         el.appendChild(head);
         os.appendChild(el);
         // y is where the feet are, "on" is the window being stood on (null = the bottom)
-        var me = pet = { el: el, x: 40, y: os.clientHeight, vy: 0, on: null, held: null, falling: false, dir: "right", left: 3000, tick: 0 };
+        var me = pet = { el: el, x: 40, y: os.clientHeight, vy: 0, on: null, held: null, falling: false, dir: "right", left: 3000, climbIn: 3000, tick: 0 };
         head.addEventListener("pointerdown", function (e) {
           e.preventDefault();
           me.held = { x: e.clientX, y: e.clientY };
           me.on = null;
-          me.inside = false;
           me.climbing = false;
           me.falling = false;
           el.classList.add("held");
@@ -875,69 +875,107 @@
           }, 50);
         });
       }
-      function standable(w) { return w.classList.contains("open") && !w.classList.contains("min") && !w.classList.contains("max"); }
+      // every edge eth can stand on: window tops and floors, title bars, bordered boxes
+      function ledges(h) {
+        var found = [];
+        // windows hidden behind a fullscreen one don't count
+        var cover = 0;
+        os.querySelectorAll(".os-window.open.max:not(.min)").forEach(function (w) { cover = Math.max(cover, +w.style.zIndex); });
+        os.querySelectorAll(".os-window").forEach(function (w) {
+          if (!w.classList.contains("open") || w.classList.contains("min") || +w.style.zIndex < cover) return;
+          function add(key, part, edge) {
+            var r = part.getBoundingClientRect();
+            var y = r[edge];
+            // needs enough room above to fit on screen
+            if (y >= h && y <= os.clientHeight) found.push({ id: w.id + key, win: w.id, y: y, x: r.left, left: r.left, right: r.right });
+          }
+          add(" top", w, "top");
+          add(" title", w.querySelector(".os-title"), "bottom");
+          add(" floor", w, "bottom");
+          w.querySelectorAll("#web-frame, #gta-canvas").forEach(function (box) {
+            add(" box-top", box, "top");
+            add(" box-floor", box, "bottom");
+          });
+        });
+        // the dock, unless a fullscreen window is hiding it
+        if (!cover) {
+          var d = os.querySelector(".os-dock").getBoundingClientRect();
+          found.push({ id: "dock top", win: "dock", y: d.top, x: d.left, left: d.left, right: d.right });
+          found.push({ id: "dock floor", win: "dock", y: os.clientHeight, x: d.left, left: d.left, right: d.right });
+        }
+        return found;
+      }
+      function settle(me, ledge) {
+        me.on = ledge && ledge.id;
+        me.seen = ledge && ledge.x;
+        me.climbing = false;
+        me.climbIn = 3000 + Math.random() * 5000;
+        me.dir = pick(["left", "right"]);
+        me.left = 1000 + Math.random() * 3000;
+      }
+      function letGo(me) { me.on = null; me.climbing = false; me.falling = true; me.vy = 0; }
       function fall(me) {
-        var h = me.el.offsetHeight;
         var middle = me.x + me.el.offsetWidth / 2;
         var from = me.y;
         me.vy = Math.min(40, me.vy + 3);
         me.y += me.vy;
         var land = null;
-        var floor = os.clientHeight;
-        os.querySelectorAll(".os-window").forEach(function (w) {
-          var top = w.offsetTop;
-          // only window tops that were below the feet, with room above to stand
-          if (standable(w) && top >= h && top >= from && top <= me.y && top < floor &&
-              middle >= w.offsetLeft && middle <= w.offsetLeft + w.offsetWidth) {
-            land = w;
-            floor = top;
-          }
+        ledges(me.el.offsetHeight).forEach(function (l) {
+          if (l.y >= from && l.y <= me.y && (!land || l.y < land.y) && middle >= l.left && middle <= l.right) land = l;
         });
         if (land || me.y >= os.clientHeight) {
-          me.y = floor;
-          me.on = land;
-          me.inside = false;
-          me.climbing = false;
-          me.climbIn = 3000 + Math.random() * 5000;
-          me.seen = land && land.offsetLeft;
+          me.y = land ? land.y : os.clientHeight;
           me.falling = false;
-          me.dir = pick(["left", "right"]);
-          me.left = 1000 + Math.random() * 3000;
+          settle(me, land);
         }
       }
       function walk(me) {
-        var w = me.on;
         var half = me.el.offsetWidth / 2;
-        if (w) {
-          var h = me.el.offsetHeight;
-          if (!standable(w) || (!me.inside && !me.climbing && w.offsetTop < h)) {
-            me.on = null; me.inside = false; me.climbing = false; me.falling = true; me.vy = 0; return;
-          }
+        var here = null;
+        if (me.on) {
+          var all = ledges(me.el.offsetHeight);
+          here = all.find(function (l) { return l.id === me.on; });
+          if (!here) return letGo(me);
           // ride along when the window gets dragged
-          me.x += w.offsetLeft - me.seen;
-          me.seen = w.offsetLeft;
-          // standing on the top edge, or inside on the window's floor
-          var floor = me.inside ? w.offsetTop + w.offsetHeight : w.offsetTop;
+          me.x += here.x - me.seen;
+          me.seen = here.x;
           if (me.climbing) {
-            me.dir = me.inside ? "down" : "up";
-            me.y += Math.max(-4, Math.min(4, floor - me.y));
-            if (Math.abs(floor - me.y) < 1) {
-              me.climbing = false;
-              me.dir = pick(["left", "right"]);
-              me.left = 1000 + Math.random() * 3000;
-              me.climbIn = 4000 + Math.random() * 6000;
-            }
+            me.dir = here.y > me.y ? "down" : "up";
+            me.y += Math.max(-4, Math.min(4, here.y - me.y));
+            if (Math.abs(here.y - me.y) < 1) settle(me, here);
             return;
           }
-          me.y = floor;
+          me.y = here.y;
           me.climbIn -= 50;
-          // climb down into the window, or back up out of it
-          if (me.climbIn <= 0 && w.offsetHeight >= h && (!me.inside || w.offsetTop >= h)) {
-            me.inside = !me.inside;
-            me.climbing = true;
-            return;
+          if (me.climbIn <= 0) {
+            // climb up or down to another edge of the same window
+            var middle = me.x + half;
+            var others = all.filter(function (l) {
+              return l.win === here.win && Math.abs(l.y - here.y) > 20 && middle >= l.left - half && middle <= l.right + half;
+            });
+            if (others.length) {
+              var next = pick(others);
+              me.on = next.id;
+              me.seen = next.x;
+              me.climbing = true;
+              return;
+            }
+            me.climbIn = 2000;
           }
-        } else me.y = os.clientHeight;
+        } else {
+          me.y = os.clientHeight;
+          // walking along the bottom past the dock: sometimes climb up onto it
+          me.climbIn -= 50;
+          if (me.climbIn <= 0) {
+            var dock = ledges(me.el.offsetHeight).find(function (l) { return l.id === "dock top"; });
+            if (dock && me.x + half >= dock.left && me.x + half <= dock.right) {
+              me.on = dock.id;
+              me.seen = dock.x;
+              me.climbing = true;
+              return;
+            }
+          }
+        }
         var walking = me.dir === "left" || me.dir === "right";
         me.left -= 50;
         if (me.left <= 0) {
@@ -945,8 +983,8 @@
           me.dir = walking && Math.random() < 0.5 ? pick(["up", "down"]) : pick(["left", "right"]);
           me.left = 1000 + Math.random() * 3000;
         }
-        var min = Math.max(0, w ? w.offsetLeft - half : 0);
-        var max = Math.max(min, Math.min(os.clientWidth - half * 2, w ? w.offsetLeft + w.offsetWidth - half : os.clientWidth));
+        var min = Math.max(0, here ? here.left - half : 0);
+        var max = Math.max(min, Math.min(os.clientWidth - half * 2, here ? here.right - half : os.clientWidth));
         if (me.dir === "left") me.x -= 3;
         if (me.dir === "right") me.x += 3;
         if (me.x <= min) { me.x = min; if (me.dir === "left") me.dir = "right"; }
