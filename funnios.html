@@ -232,13 +232,24 @@
     #term-out { white-space: pre-wrap; overflow-wrap: anywhere; }
     .term-line { display: flex; gap: 8px; }
     #term-in { flex: 1; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: 0; padding: 0; }
-    .os-pet { position: absolute; left: 40px; bottom: 0; z-index: 5001; pointer-events: none; }
+    .os-pet { position: absolute; left: 40px; top: 100%; z-index: 5001; pointer-events: none; user-select: none; }
+    .os-pet-head { position: absolute; left: 15%; top: 0; width: 70%; height: 45%; pointer-events: auto; cursor: grab; touch-action: none; }
+    .os-pet.held .os-pet-head { cursor: grabbing; }
     .os-pet img { display: block; height: 80px; image-rendering: pixelated; }
     .os-pet[data-missing]::after { content: "eth (" attr(data-missing) ")"; display: block; padding: 24px 10px; border-radius: 8px; background: #fff; font-weight: 700; }
     #os-gta-win { width: min(660px, 96vw); }
     #os-gta-win .os-body { max-height: none; padding: 10px; }
     #gta-canvas { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: contain; background: #000; outline: 0; }
     #os-gta-win.max #gta-canvas { height: 100%; aspect-ratio: auto; }
+    #os-web-win { width: min(720px, 96vw); }
+    #os-web-win .os-body { display: flex; flex-direction: column; gap: 6px; height: min(440px, 62vh); max-height: none; padding: 8px; box-sizing: border-box; }
+    #os-web-win.max .os-body { height: auto; }
+    .os-url { display: flex; gap: 5px; }
+    .os-url button { font: inherit; padding: 4px 10px; border: 0; border-radius: 6px; background: #e3e3e8; cursor: pointer; }
+    #web-url { flex: 1; min-width: 0; font: inherit; padding: 4px 10px; border: 1px solid #bbb; border-radius: 6px; }
+    .os-web-note { font-size: 0.75rem; color: #555; }
+    #web-frame { flex: 1; min-height: 0; width: 100%; border: 1px solid #ccc; background: #fff; }
+    .os-fs-hint { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 9200; padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); font-weight: 700; white-space: nowrap; pointer-events: none; }
     .os-dead { display: none; position: absolute; inset: 0; z-index: 9500; background: #000; cursor: none; }
     .os-dead.open { display: block; }
   </style>
@@ -289,6 +300,22 @@
       <div class="os-title"><span class="os-lights"><button type="button" class="os-close" aria-label="Close"></button><button type="button" class="os-min" aria-label="Minimize"></button><button type="button" class="os-max" aria-label="Fullscreen"></button></span>FunniTheft</div>
       <div class="os-body"><canvas id="gta-canvas" width="640" height="400" tabindex="0"></canvas></div>
     </section>
+    <section class="os-window" id="os-web-win" style="left:90px;top:50px">
+      <div class="os-title"><span class="os-lights"><button type="button" class="os-close" aria-label="Close"></button><button type="button" class="os-min" aria-label="Minimize"></button><button type="button" class="os-max" aria-label="Fullscreen"></button></span>FunniBrowser</div>
+      <div class="os-body">
+        <form class="os-url" id="web-form">
+          <button type="button" id="web-back" aria-label="Back">&#8592;</button>
+          <button type="button" id="web-forward" aria-label="Forward">&#8594;</button>
+          <button type="button" id="web-reload" aria-label="Reload">&#8635;</button>
+          <input id="web-url" placeholder="type a website or search wikipedia" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Address">
+          <button type="submit">Go</button>
+          <button type="button" id="web-out" title="Open in a real tab">&#8599;</button>
+        </form>
+        <div class="os-web-note">blank or "refused to connect"? that site blocks being shown inside other pages. press &#8599; to open it in a real tab.</div>
+        <iframe id="web-frame" title="FunniBrowser page" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation" allow="fullscreen; encrypted-media; picture-in-picture"></iframe>
+      </div>
+    </section>
+    <div class="os-fs-hint" id="fs-hint">click anywhere to go fullscreen</div>
     <div class="os-dead" id="os-dead"></div>
     <div class="os-boot" id="os-boot">
       <img id="os-dance" src="/assets/dance.gif" alt="dancing">
@@ -297,6 +324,7 @@
     </div>
     <div class="os-dock">
       <button type="button" class="os-app os-files-icon" data-app="files" data-name="FunniFiles" aria-label="FunniFiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg></button>
+      <button type="button" class="os-app" data-app="web" data-name="FunniBrowser" aria-label="FunniBrowser" style="background:linear-gradient(#7ee8b0,#0a8f6a)"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true" style="vertical-align:middle"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
       <button type="button" class="os-app" data-app="notes" data-name="Notes" aria-label="Notes" style="background:linear-gradient(#ffd84d,#e09000)">&#9998;</button>
       <button type="button" class="os-app" data-app="calc" data-name="Calculator" aria-label="Calculator" style="background:linear-gradient(#8a8a92,#333338)">&#247;</button>
       <button type="button" class="os-app" data-app="term" data-name="Terminal" aria-label="Terminal" style="background:linear-gradient(#4a4a50,#0c0c0e)">&gt;_</button>
@@ -386,6 +414,7 @@
       }
 
       function closeWindow(w) {
+        if (w.id === "os-web-win") resetBrowser();
         w.classList.remove("open", "min", "max");
         var btn = appButton(w.id.slice(3, -4));
         if (btn) btn.classList.remove("running");
@@ -455,6 +484,63 @@
         bar.addEventListener("pointerup", function () { drag = null; });
         bar.addEventListener("pointercancel", function () { drag = null; });
       });
+
+      // ---- browser ----
+      var webFrame = document.getElementById("web-frame");
+      var webUrl = document.getElementById("web-url");
+      var webPast = [];
+      var webAt = -1;
+      // what you typed -> a web address
+      function toAddress(text) {
+        if (/^https?:\/\//i.test(text)) return text;
+        if (/^[^\s\/]+\.[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(text)) return "https://" + text;
+        return "https://en.wikipedia.org/w/index.php?search=" + encodeURIComponent(text);
+      }
+      function showPage() {
+        var url = webPast[webAt];
+        // youtube only allows its embed player inside other pages
+        var video = url.match(/(?:youtube\.com\/watch\?(?:.*&)?v=|youtu\.be\/)([\w-]{11})/);
+        webUrl.value = url;
+        webFrame.src = video ? "https://www.youtube.com/embed/" + video[1] : url;
+      }
+      function resetBrowser() {
+        webPast = [];
+        webAt = -1;
+        webUrl.value = "";
+        webFrame.src = "https://en.wikipedia.org/wiki/Main_Page";
+      }
+      document.getElementById("web-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = webUrl.value.trim();
+        if (!text) return;
+        webPast = webPast.slice(0, webAt + 1);
+        webPast.push(toAddress(text));
+        webAt++;
+        showPage();
+      });
+      document.getElementById("web-back").addEventListener("click", function () {
+        if (webAt > 0) { webAt--; showPage(); }
+      });
+      document.getElementById("web-forward").addEventListener("click", function () {
+        if (webAt < webPast.length - 1) { webAt++; showPage(); }
+      });
+      document.getElementById("web-reload").addEventListener("click", function () {
+        if (webAt >= 0) showPage();
+        else resetBrowser();
+      });
+      document.getElementById("web-out").addEventListener("click", function () {
+        window.open(webAt >= 0 ? webPast[webAt] : "https://en.wikipedia.org/wiki/Main_Page", "_blank", "noopener");
+      });
+      resetBrowser();
+
+      // ---- fullscreen ----
+      // browsers only allow this after a click, so it happens on the first one
+      var fsHint = document.getElementById("fs-hint");
+      if (!document.documentElement.requestFullscreen || document.fullscreenElement) fsHint.remove();
+      else document.addEventListener("click", function () {
+        fsHint.remove();
+        document.documentElement.requestFullscreen().catch(function () {});
+      }, { capture: true, once: true });
 
       // ---- notes ----
       var noteText = document.getElementById("note-text");
@@ -720,9 +806,39 @@
         el.className = "os-pet";
         var img = document.createElement("img");
         img.alt = "";
+        img.draggable = false;
         el.appendChild(img);
+        var head = document.createElement("div");
+        head.className = "os-pet-head";
+        el.appendChild(head);
         os.appendChild(el);
-        var me = pet = { el: el, x: 40, dir: "right", left: 3000, tick: 0 };
+        // y is where the feet are, "on" is the window being stood on (null = the bottom)
+        var me = pet = { el: el, x: 40, y: os.clientHeight, vy: 0, on: null, held: null, falling: false, dir: "right", left: 3000, tick: 0 };
+        head.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          me.held = { x: e.clientX, y: e.clientY };
+          me.on = null;
+          me.inside = false;
+          me.climbing = false;
+          me.falling = false;
+          el.classList.add("held");
+          head.setPointerCapture(e.pointerId);
+          if (me.draw) me.draw();
+        });
+        head.addEventListener("pointermove", function (e) {
+          if (!me.held) return;
+          me.held = { x: e.clientX, y: e.clientY };
+          if (me.draw) me.draw();
+        });
+        function drop() {
+          if (!me.held) return;
+          me.held = null;
+          me.falling = true;
+          me.vy = 0;
+          el.classList.remove("held");
+        }
+        head.addEventListener("pointerup", drop);
+        head.addEventListener("lostpointercapture", drop);
         var dirs = ["up", "down", "left", "right"];
         print("ethpet is on its way... (type hack ethpet again to send it home)");
         Promise.all(dirs.map(loadSprites)).then(function (found) {
@@ -731,30 +847,110 @@
           dirs.forEach(function (d, i) { sprites[d] = found[i]; });
           var missing = dirs.filter(function (d) { return !sprites[d].length; });
           if (missing.length) print("ethpet: missing sprites for " + missing.join(", "));
-          me.timer = setInterval(function () {
-            var walking = me.dir === "left" || me.dir === "right";
-            me.left -= 50;
-            me.tick++;
-            if (me.left <= 0) {
-              // after walking, sometimes stop to look up or down
-              me.dir = walking && Math.random() < 0.5 ? pick(["up", "down"]) : pick(["left", "right"]);
-              me.left = 1000 + Math.random() * 3000;
-            }
-            var max = Math.max(0, os.clientWidth - el.offsetWidth);
-            if (me.dir === "left") me.x -= 3;
-            if (me.dir === "right") me.x += 3;
-            if (me.x <= 0) { me.x = 0; if (me.dir === "left") me.dir = "right"; }
-            if (me.x >= max) { me.x = max; if (me.dir === "right") me.dir = "left"; }
-            el.style.left = me.x + "px";
-            var list = sprites[me.dir];
+          me.draw = function () {
+            // looks down while being held or falling
+            var pose = me.held || me.falling ? "down" : me.dir;
+            var list = sprites[pose];
+            img.style.display = list.length ? "" : "none";
             if (list.length) {
+              el.removeAttribute("data-missing");
               var src = list[Math.floor(me.tick / 4) % list.length];
               if (img.getAttribute("src") !== src) img.src = src;
-            } else el.setAttribute("data-missing", me.dir);
-            img.style.display = list.length ? "" : "none";
-            if (list.length) el.removeAttribute("data-missing");
+            } else el.setAttribute("data-missing", pose);
+            if (me.held) {
+              // hangs just under the cursor
+              me.x = me.held.x - el.offsetWidth / 2;
+              me.y = me.held.y - 10 + el.offsetHeight;
+            }
+            el.style.left = me.x + "px";
+            el.style.top = (me.y - el.offsetHeight) + "px";
+          };
+          me.timer = setInterval(function () {
+            me.tick++;
+            if (!me.held) {
+              if (me.falling) fall(me);
+              else walk(me);
+            }
+            me.draw();
           }, 50);
         });
+      }
+      function standable(w) { return w.classList.contains("open") && !w.classList.contains("min") && !w.classList.contains("max"); }
+      function fall(me) {
+        var h = me.el.offsetHeight;
+        var middle = me.x + me.el.offsetWidth / 2;
+        var from = me.y;
+        me.vy = Math.min(40, me.vy + 3);
+        me.y += me.vy;
+        var land = null;
+        var floor = os.clientHeight;
+        os.querySelectorAll(".os-window").forEach(function (w) {
+          var top = w.offsetTop;
+          // only window tops that were below the feet, with room above to stand
+          if (standable(w) && top >= h && top >= from && top <= me.y && top < floor &&
+              middle >= w.offsetLeft && middle <= w.offsetLeft + w.offsetWidth) {
+            land = w;
+            floor = top;
+          }
+        });
+        if (land || me.y >= os.clientHeight) {
+          me.y = floor;
+          me.on = land;
+          me.inside = false;
+          me.climbing = false;
+          me.climbIn = 3000 + Math.random() * 5000;
+          me.seen = land && land.offsetLeft;
+          me.falling = false;
+          me.dir = pick(["left", "right"]);
+          me.left = 1000 + Math.random() * 3000;
+        }
+      }
+      function walk(me) {
+        var w = me.on;
+        var half = me.el.offsetWidth / 2;
+        if (w) {
+          var h = me.el.offsetHeight;
+          if (!standable(w) || (!me.inside && !me.climbing && w.offsetTop < h)) {
+            me.on = null; me.inside = false; me.climbing = false; me.falling = true; me.vy = 0; return;
+          }
+          // ride along when the window gets dragged
+          me.x += w.offsetLeft - me.seen;
+          me.seen = w.offsetLeft;
+          // standing on the top edge, or inside on the window's floor
+          var floor = me.inside ? w.offsetTop + w.offsetHeight : w.offsetTop;
+          if (me.climbing) {
+            me.dir = me.inside ? "down" : "up";
+            me.y += Math.max(-4, Math.min(4, floor - me.y));
+            if (Math.abs(floor - me.y) < 1) {
+              me.climbing = false;
+              me.dir = pick(["left", "right"]);
+              me.left = 1000 + Math.random() * 3000;
+              me.climbIn = 4000 + Math.random() * 6000;
+            }
+            return;
+          }
+          me.y = floor;
+          me.climbIn -= 50;
+          // climb down into the window, or back up out of it
+          if (me.climbIn <= 0 && w.offsetHeight >= h && (!me.inside || w.offsetTop >= h)) {
+            me.inside = !me.inside;
+            me.climbing = true;
+            return;
+          }
+        } else me.y = os.clientHeight;
+        var walking = me.dir === "left" || me.dir === "right";
+        me.left -= 50;
+        if (me.left <= 0) {
+          // after walking, sometimes stop to look up or down
+          me.dir = walking && Math.random() < 0.5 ? pick(["up", "down"]) : pick(["left", "right"]);
+          me.left = 1000 + Math.random() * 3000;
+        }
+        var min = Math.max(0, w ? w.offsetLeft - half : 0);
+        var max = Math.max(min, Math.min(os.clientWidth - half * 2, w ? w.offsetLeft + w.offsetWidth - half : os.clientWidth));
+        if (me.dir === "left") me.x -= 3;
+        if (me.dir === "right") me.x += 3;
+        if (me.x <= min) { me.x = min; if (me.dir === "left") me.dir = "right"; }
+        if (me.x >= max) { me.x = max; if (me.dir === "right") me.dir = "left"; }
       }
 
       // ---- FunniTheft (hack gta) ----
