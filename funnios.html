@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FunniOS</title>
+  <link rel="icon" href="/icon.png">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
+    /* FunniOS */
+    body.os-open { overflow: hidden; }
+    .os {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      overflow: hidden;
+      background: #1b5f9e center / cover no-repeat;
+      color: #111;
+    }
+    .os.open { display: block; }
+    .os-bar, .os-dock, .os-title {
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      backdrop-filter: blur(18px) saturate(180%);
+    }
+    .os-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.45);
+      z-index: 5000;
+    }
+    .os-dock {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 8px 12px 10px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      z-index: 5000;
+    }
+    .os-app {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      border: 0;
+      border-radius: 13px;
+      cursor: pointer;
+      color: #fff;
+      font: 700 1.5rem system-ui, sans-serif;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 18px 14px -8px rgba(255, 255, 255, 0.55), 0 3px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, margin 0.15s ease;
+    }
+    .os-app:hover { transform: translateY(-10px) scale(1.25); margin: 0 6px; }
+    .os-app:hover::before {
+      content: attr(data-name);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #111;
+      font-size: 0.8rem;
+      text-shadow: none;
+      white-space: nowrap;
+    }
+    .os-app.running::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      border-radius: 50%;
+      background: #111;
+    }
+    .os-window {
+      display: none;
+      position: absolute;
+      width: min(380px, 92vw);
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .os-window.open { display: block; }
+    .os-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(220, 220, 225, 0.85);
+      cursor: move;
+      user-select: none;
+      touch-action: none;
+    }
+    .os-close {
+      width: 13px;
+      height: 13px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #ff5f57;
+      cursor: pointer;
+    }
+    .os-body { padding: 14px 16px; line-height: 1.5; max-height: 50vh; overflow: auto; }
+    .os-body textarea {
+      box-sizing: border-box;
+      width: 100%;
+      height: 180px;
+      font: inherit;
+      border: 0;
+      outline: 0;
+      resize: none;
+      background: transparent;
+    }
+    .os-calc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .os-calc output {
+      grid-column: 1 / -1;
+      text-align: right;
+      font-size: 1.6rem;
+      overflow: hidden;
+    }
+    .os-calc button { font: inherit; padding: 10px; border: 0; border-radius: 8px; background: #e3e3e8; cursor: pointer; }
+    .os-menus { display: flex; gap: 4px; }
+    .os-menu-wrap { position: relative; }
+    .os-bar-btn, .os-drop button {
+      font: inherit;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #111;
+      cursor: pointer;
+    }
+    .os-bar-btn { font-weight: 700; padding: 2px 10px; }
+    .os-bar-btn:hover { background: rgba(255, 255, 255, 0.6); }
+    .os-drop {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 160px;
+      padding: 4px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    .os-drop.open { display: block; }
+    .os-drop button { display: block; width: 100%; padding: 6px 12px; text-align: left; }
+    .os-drop button:hover { background: #b9d8f0; }
+    .os-lights { display: flex; gap: 7px; }
+    .os-min { background: #febc2e; }
+    .os-max { background: #28c840; }
+    .os-min, .os-max { width: 13px; height: 13px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
+    .os-window.min { display: none; }
+    .os-window.max {
+      display: flex;
+      flex-direction: column;
+      left: 0 !important;
+      top: 28px !important;
+      width: 100% !important;
+      height: calc(100% - 28px - 92px);
+      border-radius: 0;
+    }
+    .os-window.max.min { display: none; }
+    .os-window.max .os-body { flex: 1; max-height: none; min-height: 0; }
+    #os-notes-win { width: min(480px, 92vw); }
+    .os-notes { display: flex; gap: 12px; height: 220px; }
+    .os-window.max .os-notes { height: 100%; }
+    .os-side { width: 120px; flex: none; display: flex; flex-direction: column; gap: 6px; }
+    .os-side button { font: inherit; font-size: 0.85rem; padding: 6px 8px; border: 0; border-radius: 6px; background: #e3e3e8; cursor: pointer; }
+    #note-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    #note-list button { flex: none; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: transparent; }
+    #note-list button.active { background: #ffe08a; }
+    .os-notes textarea { flex: 1; min-width: 0; height: 100%; }
+    .os-boot {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 9000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background: #000;
+      color: #fff;
+      font-weight: 700;
+    }
+    .os-boot.open { display: flex; }
+    .os-boot img { max-width: 70vw; max-height: 45vh; }
+    .os-progress { width: min(320px, 70vw); height: 10px; border-radius: 999px; overflow: hidden; background: #333; }
+    #os-fill { width: 0; height: 100%; background: linear-gradient(#fff, #9fd8ff); }
+    @media (max-width: 480px) {
+      .os-app { width: 44px; height: 44px; }
+    }
+
+    .os-files-icon { background: linear-gradient(#6cc8ff, #0a6ed1); display: flex; align-items: center; justify-content: center; }
+    .os-files-icon svg { width: 70%; height: 70%; }
+    #os-files-win { width: min(480px, 92vw); }
+    .os-path { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .os-path button, #file-del { font: inherit; padding: 4px 12px; border: 0; border-radius: 6px; background: #e3e3e8; cursor: pointer; }
+    .os-path button:disabled { opacity: 0.4; cursor: default; }
+    #file-view { height: 260px; overflow: auto; }
+    .os-window.max #file-view { height: calc(100% - 44px); }
+    #file-view .row { display: block; width: 100%; font: inherit; text-align: left; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; overflow-wrap: anywhere; }
+    #file-view .row:hover { background: #cfe6f7; }
+    #file-view pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; font-size: 0.95rem; }
+    #os-term-win { width: min(520px, 92vw); background: #111; }
+    #os-term-win .os-body { background: #111; color: #5dff7a; font: 0.9rem/1.4 ui-monospace, monospace; height: 270px; }
+    #os-term-win.max .os-body { height: auto; }
+    #term-out { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .term-line { display: flex; gap: 8px; }
+    #term-in { flex: 1; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: 0; padding: 0; }
+    .os-pet { position: absolute; left: 40px; bottom: 0; z-index: 5001; pointer-events: none; }
+    .os-pet img { display: block; height: 80px; image-rendering: pixelated; }
+    .os-pet[data-missing]::after { content: "eth (" attr(data-missing) ")"; display: block; padding: 24px 10px; border-radius: 8px; background: #fff; font-weight: 700; }
+    #os-gta-win { width: min(660px, 96vw); }
+    #os-gta-win .os-body { max-height: none; padding: 10px; }
+    #gta-canvas { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: contain; background: #000; outline: 0; }
+    #os-gta-win.max #gta-canvas { height: 100%; aspect-ratio: auto; }
+    .os-dead { display: none; position: absolute; inset: 0; z-index: 9500; background: #000; cursor: none; }
+    .os-dead.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="os open" id="os">
+    <div class="os-bar">
+      <div class="os-menus">
+        <div class="os-menu-wrap">
+          <button type="button" class="os-bar-btn" id="os-menu-btn">FunniOS &#9662;</button>
+          <div class="os-drop" id="os-drop">
+            <button type="button" data-act="about">About</button>
+            <button type="button" data-act="restart">Restart</button>
+            <button type="button" data-act="off">Shut Down</button>
+          </div>
+        </div>
+        <button type="button" class="os-bar-btn" id="os-about-btn">About</button>
+      </div>
+      <span id="os-clock"></span></div>
+    <section class="os-window" id="os-about-win" style="left:24px;top:56px">
+      <div class="os-title"><span class="os-lights"><button type="button" class="os-close" aria-label="Close"></button><button type="button" class="os-min" aria-label="Minimize"></button><button type="button" class="os-max" aria-label="Fullscreen"></button></span>About</div>
+      <div class="os-body"><b>FunniOS 1.0</b><br>a totally real operating system by funni.</div>
+    </section>
+    <section class="os-window" id="os-notes-win" style="left:60px;top:90px">
+      <div class="os-title"><span class="os-lights"><button type="button" class="os-close" aria-label="Close"></button><button type="button" class="os-min" aria-label="Minimize"></button><button type="button" class="os-max" aria-label="Fullscreen"></button></span>Notes</div>
+      <div class="os-body"><div class="os-notes"><div class="os-side"><button type="button" id="note-new">+ New note</button><div id="note-list"></div><button type="button" id="note-del">Delete</button></div><textarea id="note-text" placeholder="type something..."></textarea></div></div>
+    </section>
+    <section class="os-window" id="os-calc-win" style="left:96px;top:124px">
+      <div class="os-title"><span class="os-lights"><button type="button" class="os-close" aria-label="Close"></button><button type="button" class="os-min" aria-label="Minimize"></button><button type="button" class="os-max" aria-label="Fullscreen"></button></span>Calculator</div>
+      <div class="os-body"><div class="os-calc" id="calc-pad"><output>0</output></div></div>
+    </section>
+    <section class="os-window" id="os-files-win" style="left:132px;top:70px">
+      <div class="os-title"><span class="os-lights"><button type="button" class="os-close" aria-label="Close"></button><button type="button" class="os-min" aria-label="Minimize"></button><button type="button" class="os-max" aria-label="Fullscreen"></button></span>FunniFiles</div>
+      <div class="os-body">
+        <div class="os-path"><button type="button" id="file-back">&#8592; Back</button><b id="file-path">/</b></div>
+        <div id="file-view"></div>
+      </div>
+    </section>
+    <section class="os-window" id="os-term-win" style="left:168px;top:96px">
+      <div class="os-title"><span class="os-lights"><button type="button" class="os-close" aria-label="Close"></button><button type="button" class="os-min" aria-label="Minimize"></button><button type="button" class="os-max" aria-label="Fullscreen"></button></span>Terminal</div>
+      <div class="os-body" id="term-body">
+        <div id="term-out">FunniOS terminal. type "help" for commands.
+</div>
+        <label class="term-line"><span>$</span><input id="term-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></label>
+      </div>
+    </section>
+    <section class="os-window" id="os-gta-win" style="left:60px;top:40px">
+      <div class="os-title"><span class="os-lights"><button type="button" class="os-close" aria-label="Close"></button><button type="button" class="os-min" aria-label="Minimize"></button><button type="button" class="os-max" aria-label="Fullscreen"></button></span>FunniTheft</div>
+      <div class="os-body"><canvas id="gta-canvas" width="640" height="400" tabindex="0"></canvas></div>
+    </section>
+    <div class="os-dead" id="os-dead"></div>
+    <div class="os-boot" id="os-boot">
+      <img id="os-dance" src="/assets/dance.gif" alt="dancing">
+      <div class="os-progress"><div id="os-fill"></div></div>
+      <div>Starting FunniOS...</div>
+    </div>
+    <div class="os-dock">
+      <button type="button" class="os-app os-files-icon" data-app="files" data-name="FunniFiles" aria-label="FunniFiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg></button>
+      <button type="button" class="os-app" data-app="notes" data-name="Notes" aria-label="Notes" style="background:linear-gradient(#ffd84d,#e09000)">&#9998;</button>
+      <button type="button" class="os-app" data-app="calc" data-name="Calculator" aria-label="Calculator" style="background:linear-gradient(#8a8a92,#333338)">&#247;</button>
+      <button type="button" class="os-app" data-app="term" data-name="Terminal" aria-label="Terminal" style="background:linear-gradient(#4a4a50,#0c0c0e)">&gt;_</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var baseExts = ["png", "jpg", "jpeg", "webp", "gif", "avif", "svg", "bmp", "ico", "apng", "jfif", "tif", "tiff"];
+      var exts = baseExts.concat(baseExts.map(function (e) { return e.toUpperCase(); }));
+      var toggle = document.getElementById("wp-toggle");
+      var menu = document.getElementById("wp-menu");
+
+      // try <base>.<ext> for every ext, resolves with the url that loads or null
+      function findByPath(base) {
+        return new Promise(function (resolve) {
+          var i = 0;
+          var img = new Image();
+          img.onload = function () { resolve(base + "." + exts[i]); };
+          img.onerror = function () {
+            i++;
+            if (i < exts.length) img.src = base + "." + exts[i];
+            else resolve(null);
+          };
+          img.src = base + "." + exts[0];
+        });
+      }
+
+      // ---- FunniOS ----
+      var os = document.getElementById("os");
+      var osWallpaperFound = false;
+      var topZ = 1;
+
+      // looks for /assets/funniOSwallpaper.<ext>, then inside the folder of the same name
+      function loadOsWallpaper() {
+        if (osWallpaperFound) return;
+        var dir = "/assets/funniOSwallpaper";
+        var bases = [dir, dir + "/funniOSwallpaper", dir + "/wallpaper", dir + "/default", dir + "/1"];
+        (function next(i) {
+          if (i >= bases.length) return;
+          findByPath(bases[i]).then(function (url) {
+            if (!url) return next(i + 1);
+            osWallpaperFound = true;
+            os.style.backgroundImage = 'url("' + url + '")';
+          });
+        })(0);
+      }
+
+      function tick() {
+        document.getElementById("os-clock").textContent =
+          new Date().toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      var boot = document.getElementById("os-boot");
+      var fill = document.getElementById("os-fill");
+      var bootTimer;
+      var drop = document.getElementById("os-drop");
+
+      // loading bar lasts a random 19.32 - 25.44 seconds
+      function startBoot(after) {
+        var length = 19320 + Math.random() * (25440 - 19320);
+        var start = Date.now();
+        clearInterval(bootTimer);
+        fill.style.width = "0";
+        boot.classList.add("open");
+        bootTimer = setInterval(function () {
+          var done = Math.min(1, (Date.now() - start) / length);
+          fill.style.width = done * 100 + "%";
+          if (done === 1) {
+            clearInterval(bootTimer);
+            boot.classList.remove("open");
+            if (after) after();
+          }
+        }, 50);
+      }
+
+      function appButton(id) { return os.querySelector('[data-app="' + id + '"]'); }
+
+      function openApp(id) {
+        var w = document.getElementById("os-" + id + "-win");
+        w.classList.add("open");
+        w.classList.remove("min");
+        w.style.zIndex = ++topZ;
+        if (appButton(id)) appButton(id).classList.add("running");
+      }
+
+      function closeWindow(w) {
+        w.classList.remove("open", "min", "max");
+        var btn = appButton(w.id.slice(3, -4));
+        if (btn) btn.classList.remove("running");
+      }
+
+      function shutDown() {
+        clearInterval(bootTimer);
+        boot.classList.remove("open");
+        location.href = "/index.html";
+      }
+
+      loadOsWallpaper();
+      startBoot();
+
+      function restart(after) {
+        os.querySelectorAll(".os-window").forEach(closeWindow);
+        // reload the gif so it starts from the first frame
+        var gif = document.getElementById("os-dance");
+        gif.src = gif.getAttribute("src");
+        startBoot(after);
+      }
+
+      document.getElementById("os-menu-btn").addEventListener("click", function (e) {
+        e.stopPropagation();
+        drop.classList.toggle("open");
+      });
+      // capture phase, so clicks inside windows close the menu too
+      document.addEventListener("pointerdown", function (e) {
+        if (!e.target.closest(".os-menu-wrap")) drop.classList.remove("open");
+      }, true);
+      drop.addEventListener("click", function (e) {
+        var act = e.target.getAttribute("data-act");
+        if (!act) return;
+        drop.classList.remove("open");
+        if (act === "about") openApp("about");
+        if (act === "off") shutDown();
+        if (act === "restart") {
+          restart();
+        }
+      });
+      document.getElementById("os-about-btn").addEventListener("click", function () { openApp("about"); });
+
+      os.querySelectorAll(".os-app").forEach(function (btn) {
+        btn.addEventListener("click", function () { openApp(btn.getAttribute("data-app")); });
+      });
+
+      os.querySelectorAll(".os-window").forEach(function (w) {
+        var bar = w.querySelector(".os-title");
+        var drag = null;
+        w.addEventListener("pointerdown", function () { w.style.zIndex = ++topZ; });
+        w.querySelector(".os-close").addEventListener("click", function () { closeWindow(w); });
+        w.querySelector(".os-min").addEventListener("click", function () { w.classList.add("min"); });
+        w.querySelector(".os-max").addEventListener("click", function () { w.classList.toggle("max"); });
+        bar.addEventListener("dblclick", function (e) {
+          if (!e.target.closest("button")) w.classList.toggle("max");
+        });
+        bar.addEventListener("pointerdown", function (e) {
+          if (e.target.closest("button") || w.classList.contains("max")) return;
+          drag = { x: e.clientX - w.offsetLeft, y: e.clientY - w.offsetTop };
+          bar.setPointerCapture(e.pointerId);
+        });
+        bar.addEventListener("pointermove", function (e) {
+          if (!drag) return;
+          w.style.left = Math.max(60 - w.offsetWidth, Math.min(innerWidth - 60, e.clientX - drag.x)) + "px";
+          w.style.top = Math.max(28, Math.min(innerHeight - 60, e.clientY - drag.y)) + "px";
+        });
+        bar.addEventListener("pointerup", function () { drag = null; });
+        bar.addEventListener("pointercancel", function () { drag = null; });
+      });
+
+      // ---- notes ----
+      var noteText = document.getElementById("note-text");
+      var noteList = document.getElementById("note-list");
+      var notes = [];
+      var current = 0;
+      try { notes = JSON.parse(localStorage.getItem("funnios-note-list")) || []; } catch (e) {}
+      if (!notes.length) {
+        var old = "";
+        try { old = localStorage.getItem("funnios-notes") || ""; } catch (e) {}
+        notes = [old];
+      }
+      function saveNotes() {
+        try { localStorage.setItem("funnios-note-list", JSON.stringify(notes)); } catch (e) {}
+      }
+      function noteName(text) { return text.trim().split("\n")[0] || "New note"; }
+      function showNotes() {
+        noteList.textContent = "";
+        notes.forEach(function (text, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = noteName(text);
+          if (i === current) b.className = "active";
+          b.addEventListener("click", function () { current = i; showNotes(); });
+          noteList.appendChild(b);
+        });
+        noteText.value = notes[current];
+      }
+      noteText.addEventListener("input", function () {
+        notes[current] = noteText.value;
+        noteList.children[current].textContent = noteName(noteText.value);
+        saveNotes();
+      });
+      document.getElementById("note-new").addEventListener("click", function () {
+        notes.push("");
+        current = notes.length - 1;
+        saveNotes();
+        showNotes();
+        noteText.focus();
+      });
+      document.getElementById("note-del").addEventListener("click", function () {
+        if (!confirm("Delete this note?")) return;
+        notes.splice(current, 1);
+        if (!notes.length) notes = [""];
+        current = Math.min(current, notes.length - 1);
+        saveNotes();
+        showNotes();
+      });
+      showNotes();
+
+      var calc = document.getElementById("calc-pad");
+      var screenEl = calc.querySelector("output");
+      var expr = "";
+      "C ( ) / 7 8 9 * 4 5 6 - 1 2 3 + 0 . =".split(" ").forEach(function (k) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = k;
+        if (k === "=") b.style.gridColumn = "span 2";
+        b.addEventListener("click", function () {
+          if (k === "C") expr = "";
+          else if (k === "=") {
+            try {
+              var r = Function('"use strict"; return (' + expr + ")")();
+              expr = Number.isFinite(r) ? String(+r.toFixed(10)) : "";
+              screenEl.textContent = expr || "error";
+              return;
+            } catch (e) { expr = ""; screenEl.textContent = "error"; return; }
+          } else expr += k;
+          screenEl.textContent = expr || "0";
+        });
+        calc.appendChild(b);
+      });
+
+      // ---- FunniFiles ----
+      // folders are objects, files are strings
+      var tree = {
+        bin: { "trash.txt": "Hi" },
+        boot: { "grub.bootorwhateverthefuck": "", "delete4freebr.ick": "" },
+        dev: { "devlog.txt": "stop reading my diary bitch" },
+        etc: {},
+        home: { user33: {} },
+        lib: {}, lib64: {},
+        media: { "mediachannel.txt": "asdkjfhaskjdfh qwoeiruty zmxncbv alskdjfg;lkj sdfjkl" },
+        mnt: {}, opt: {}, ostree: {}, proc: {},
+        root: { "peepeepoopoo.txt": "how tf did you unlock me" },
+        run: {}, sbin: {}, srv: {}, sys: {}, sysroot: {}, tmp: {}, usr: {}, "var": {}
+      };
+      var rootUnlocked = false;
+      var path = [];
+      var openFile = null;
+      var view = document.getElementById("file-view");
+
+      function folder() {
+        return path.reduce(function (dir, name) { return dir[name]; }, tree);
+      }
+      function row(label, onClick) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "row";
+        b.textContent = label;
+        b.addEventListener("click", onClick);
+        view.appendChild(b);
+      }
+      function showFiles() {
+        var dir = folder();
+        view.textContent = "";
+        document.getElementById("file-path").textContent = "/" + path.concat(openFile === null ? [] : [openFile]).join("/");
+        document.getElementById("file-back").disabled = !path.length && openFile === null;
+        if (openFile !== null) {
+          var pre = document.createElement("pre");
+          pre.textContent = dir[openFile] || "(empty file)";
+          var del = document.createElement("button");
+          del.type = "button";
+          del.id = "file-del";
+          del.textContent = "Delete";
+          del.addEventListener("click", deleteFile);
+          view.append(pre, del);
+          return;
+        }
+        Object.keys(dir).forEach(function (name) {
+          var isDir = typeof dir[name] === "object";
+          var locked = !path.length && name === "root" && !rootUnlocked;
+          var icon = locked ? "\uD83D\uDD12 " : isDir ? "\uD83D\uDCC1 " : "\uD83D\uDCC4 ";
+          row(icon + name + (locked ? " (locked)" : ""), function () {
+            if (locked) return alert("/root is locked.");
+            if (isDir) path.push(name);
+            else openFile = name;
+            showFiles();
+          });
+        });
+        if (!view.children.length) view.textContent = "This folder is empty.";
+      }
+      function deleteFile() {
+        var name = openFile;
+        if (!confirm("Delete " + name + "?")) return;
+        delete folder()[name];
+        openFile = null;
+        showFiles();
+        // bricks the "system": restart, then black screen until the page is reloaded
+        if (name === "delete4freebr.ick") {
+          restart(function () { document.getElementById("os-dead").classList.add("open"); });
+        }
+      }
+      document.getElementById("file-back").addEventListener("click", function () {
+        if (openFile !== null) openFile = null;
+        else path.pop();
+        showFiles();
+      });
+      showFiles();
+
+      // ---- terminal ----
+      var termIn = document.getElementById("term-in");
+      var termOut = document.getElementById("term-out");
+      var termBody = document.getElementById("term-body");
+      var cwd = [];
+      var past = [];
+      var pastAt = 0;
+
+      function print(text) { termOut.textContent += text + "\n"; }
+      function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+      // turns "../bin/trash.txt" into { parts, node }, node is undefined if missing
+      function lookup(str) {
+        var parts = str.charAt(0) === "/" ? [] : cwd.slice();
+        str.split("/").forEach(function (p) {
+          if (p === "..") parts.pop();
+          else if (p && p !== "." ) parts.push(p);
+        });
+        var node = parts.reduce(function (dir, name) {
+          return typeof dir === "object" && Object.prototype.hasOwnProperty.call(dir, name) ? dir[name] : undefined;
+        }, tree);
+        return { parts: parts, node: node };
+      }
+      function blocked(found) { return found.parts[0] === "root" && !rootUnlocked; }
+
+      var commands = {
+        help: function () { print(Object.keys(commands).join("  ")); },
+        ls: function (arg) {
+          var f = lookup(arg || ".");
+          if (blocked(f)) return print("ls: permission denied");
+          if (f.node === undefined) return print("ls: no such file or folder");
+          print(typeof f.node === "object" ? Object.keys(f.node).join("  ") : f.parts[f.parts.length - 1]);
+        },
+        cd: function (arg) {
+          var f = lookup(arg || "/");
+          if (blocked(f)) return print("cd: permission denied");
+          if (typeof f.node !== "object") return print("cd: not a folder");
+          cwd = f.parts;
+        },
+        pwd: function () { print("/" + cwd.join("/")); },
+        cat: function (arg) {
+          var f = lookup(arg);
+          if (blocked(f)) return print("cat: permission denied");
+          if (typeof f.node !== "string") return print("cat: no such file");
+          print(f.node || "(empty file)");
+        },
+        rm: function (arg) {
+          var f = lookup(arg);
+          if (blocked(f)) return print("rm: permission denied");
+          if (typeof f.node !== "string") return print("rm: no such file");
+          var name = f.parts.pop();
+          delete f.parts.reduce(function (dir, n) { return dir[n]; }, tree)[name];
+          if (openFile === name) openFile = null;
+          showFiles();
+          print("deleted " + name);
+          if (name === "delete4freebr.ick") {
+            restart(function () { document.getElementById("os-dead").classList.add("open"); });
+          }
+        },
+        whoami: function () { print("user33"); },
+        date: function () { print(new Date().toString()); },
+        echo: function (arg) { print(arg); },
+        clear: function () { termOut.textContent = ""; },
+        funnifetch: function () { print("OS: FunniOS 1.0\nShell: funnish\nUptime: too long\nRAM: yes\nGPU: a potato"); },
+        sudo: function () { print("nice try."); },
+        yams: function () { print("frutiger aero yams"); },
+        laugh: function () { print("LAUGH. NOW."); },
+        coinflip: function () { print(pick(["heads", "tails"])); },
+        roll: function () { print("you rolled a " + pick([1, 2, 3, 4, 5, 6])); },
+        fortune: function () { print(pick(["you will find a yam today.", "do not read the devlog.", "touch grass (grass.txt not found).", "a chill guy approaches."])); },
+        cowsay: function (arg) { print("< " + (arg || "moo") + " >\n   \\  ^__^\n    \\ (oo)\\_______\n      (__)\\       )\\/\\\n          ||----w |\n          ||     ||"); },
+        hack: function (arg) {
+          if (arg === "root") {
+            rootUnlocked = true;
+            showFiles();
+            print("/root unlocked");
+          } else if (arg === "ethpet") togglePet();
+          else if (arg === "gta") { print("launching FunniTheft..."); startGta(); }
+          else print("usage: hack root | hack ethpet | hack gta");
+        },
+        heck: function () { print("bro is NOT Beguglgua"); },
+        reboot: function () { restart(); },
+        shutdown: function () { shutDown(); }
+      };
+
+      // ---- desktop pet (hack ethpet) ----
+      var pet = null;
+      // each direction: /sprites/<dir>.<ext>, or numbered frames inside /sprites/<dir>/
+      function loadSprites(dir) {
+        var base = "/sprites/" + dir;
+        return findByPath(base).then(function (url) {
+          if (url) return [url];
+          return findByPath(base + "/" + dir).then(function (named) {
+            if (named) return [named];
+            var frames = [];
+            return (function next(n) {
+              return findByPath(base + "/" + n).then(function (f) {
+                if (f) frames.push(f);
+                if (n < 12 && (f || n === 0)) return next(n + 1);
+                return frames;
+              });
+            })(0);
+          });
+        });
+      }
+      function togglePet() {
+        if (pet) {
+          clearInterval(pet.timer);
+          pet.el.remove();
+          pet = null;
+          return print("ethpet went home.");
+        }
+        var el = document.createElement("div");
+        el.className = "os-pet";
+        var img = document.createElement("img");
+        img.alt = "";
+        el.appendChild(img);
+        os.appendChild(el);
+        var me = pet = { el: el, x: 40, dir: "right", left: 3000, tick: 0 };
+        var dirs = ["up", "down", "left", "right"];
+        print("ethpet is on its way... (type hack ethpet again to send it home)");
+        Promise.all(dirs.map(loadSprites)).then(function (found) {
+          if (pet !== me) return;
+          var sprites = {};
+          dirs.forEach(function (d, i) { sprites[d] = found[i]; });
+          var missing = dirs.filter(function (d) { return !sprites[d].length; });
+          if (missing.length) print("ethpet: missing sprites for " + missing.join(", "));
+          me.timer = setInterval(function () {
+            var walking = me.dir === "left" || me.dir === "right";
+            me.left -= 50;
+            me.tick++;
+            if (me.left <= 0) {
+              // after walking, sometimes stop to look up or down
+              me.dir = walking && Math.random() < 0.5 ? pick(["up", "down"]) : pick(["left", "right"]);
+              me.left = 1000 + Math.random() * 3000;
+            }
+            var max = Math.max(0, os.clientWidth - el.offsetWidth);
+            if (me.dir === "left") me.x -= 3;
+            if (me.dir === "right") me.x += 3;
+            if (me.x <= 0) { me.x = 0; if (me.dir === "left") me.dir = "right"; }
+            if (me.x >= max) { me.x = max; if (me.dir === "right") me.dir = "left"; }
+            el.style.left = me.x + "px";
+            var list = sprites[me.dir];
+            if (list.length) {
+              var src = list[Math.floor(me.tick / 4) % list.length];
+              if (img.getAttribute("src") !== src) img.src = src;
+            } else el.setAttribute("data-missing", me.dir);
+            img.style.display = list.length ? "" : "none";
+            if (list.length) el.removeAttribute("data-missing");
+          }, 50);
+        });
+      }
+
+      // ---- FunniTheft (hack gta) ----
+      var canvas = document.getElementById("gta-canvas");
+      var ctx = canvas.getContext("2d");
+      var BLOCK = 400, ROAD = 140, SIZE = 5 * BLOCK + ROAD;
+      var keys = {};
+      var game;
+
+      function solid(x, y, r) {
+        if (x < r || y < r || x > SIZE - r || y > SIZE - r) return true;
+        for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) {
+          var bx = i * BLOCK + ROAD + 20, by = j * BLOCK + ROAD + 20, w = BLOCK - ROAD - 40;
+          if (x > bx - r && x < bx + w + r && y > by - r && y < by + w + r) return true;
+        }
+        return false;
+      }
+      function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+      function roadSpot() {
+        var along = Math.random() * (SIZE - 40) + 20;
+        var across = Math.floor(Math.random() * 6) * BLOCK + 20 + Math.random() * (ROAD - 40);
+        return Math.random() < 0.5 ? { x: along, y: across } : { x: across, y: along };
+      }
+      function farSpot(from, min, max) {
+        var s, n = 0;
+        do { s = roadSpot(); } while ((dist(s, from) < min || dist(s, from) > (max || SIZE * 2)) && ++n < 200);
+        return s;
+      }
+      function person() {
+        var p = farSpot(game.car, 200);
+        p.a = Math.random() * 6.28;
+        p.down = 0;
+        p.shirt = pick(["#e84a5f", "#2a9d8f", "#f4a261", "#8e6cc4", "#ffffff"]);
+        return p;
+      }
+      function newGame() {
+        game = { car: { x: 70, y: 300, a: Math.PI / 2, v: 0 }, people: [], cops: [], wanted: 0, hits: 0, calm: 0, over: false };
+        for (var i = 0; i < 45; i++) game.people.push(person());
+      }
+      // moves along each axis on its own so cars slide along walls
+      function move(o, dx, dy, r) {
+        var bumped = false;
+        if (!solid(o.x + dx, o.y, r)) o.x += dx; else bumped = true;
+        if (!solid(o.x, o.y + dy, r)) o.y += dy; else bumped = true;
+        return bumped;
+      }
+      function crime() {
+        game.hits++;
+        game.wanted = Math.min(3, Math.ceil(game.hits / 2));
+        game.calm = 0;
+      }
+      function clearLine(a, b) {
+        for (var i = 1; i < 20; i++) {
+          if (solid(a.x + (b.x - a.x) * i / 20, a.y + (b.y - a.y) * i / 20, 12)) return false;
+        }
+        return true;
+      }
+      // where a cop should head: straight at you, or road by road if a building is in the way
+      function aim(cop) {
+        var car = game.car;
+        if (clearLine(cop, car)) return car;
+        function cell(v) { return Math.max(0, Math.min(5, Math.round((v - ROAD / 2) / BLOCK))); }
+        function at(i) { return i * BLOCK + ROAD / 2; }
+        var i = cell(cop.x), j = cell(cop.y), ti = cell(car.x), tj = cell(car.y);
+        if (Math.hypot(cop.x - at(i), cop.y - at(j)) < 60) {
+          if (i !== ti) i += Math.sign(ti - i);
+          else if (j !== tj) j += Math.sign(tj - j);
+          else return car;
+        }
+        return { x: at(i), y: at(j) };
+      }
+      function update(dt) {
+        var car = game.car;
+        if (game.over) return;
+        if (keys.w) car.v += 260 * dt;
+        if (keys.s) car.v -= 320 * dt;
+        car.v *= Math.pow(keys.w || keys.s ? 0.7 : 0.25, dt);
+        car.v = Math.max(-130, Math.min(300, car.v));
+        var steer = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+        car.a += steer * 2.8 * dt * Math.max(-1, Math.min(1, car.v / 90));
+        if (move(car, Math.cos(car.a) * car.v * dt, Math.sin(car.a) * car.v * dt, 13)) car.v *= Math.pow(0.05, dt);
+
+        game.people.forEach(function (p, i) {
+          if (p.down > 0) {
+            p.down -= dt;
+            if (p.down <= 0) game.people[i] = person();
+            return;
+          }
+          if (Math.random() < dt * 0.6) p.a = Math.random() * 6.28;
+          if (move(p, Math.cos(p.a) * 30 * dt, Math.sin(p.a) * 30 * dt, 6)) p.a += Math.PI;
+          if (dist(p, car) < 20 && Math.abs(car.v) > 50) { p.down = 5; crime(); }
+        });
+
+        while (game.cops.length < game.wanted) {
+          var c = farSpot(car, 420, 560);
+          c.a = 0; c.v = 0; c.stuck = 0; c.back = 0; c.officer = null; c.wait = 0;
+          game.cops.push(c);
+        }
+        var near = false;
+        game.cops.forEach(function (cop) {
+          var d = dist(cop, car);
+          if (d < 600) near = true;
+          var o = cop.officer;
+          if (o) {
+            // officer on foot: runs for your car, or back to his own if you got away
+            var gone = dist(o, car) > 150;
+            var goal = gone ? cop : car;
+            var a = Math.atan2(goal.y - o.y, goal.x - o.x);
+            if (o.down > 0) o.down -= dt;
+            else {
+              move(o, Math.cos(a) * 75 * dt, Math.sin(a) * 75 * dt, 5);
+              if (!gone && dist(o, car) < 20) {
+                if (Math.abs(car.v) > 70) { o.down = 4; crime(); }
+                else { game.over = true; cop.officer = null; }
+              } else if (gone && dist(o, cop) < 18) { cop.officer = null; cop.wait = 1; }
+              // stuck behind a building: give up and reappear in his car
+              o.age += dt;
+              if (o.age > 12) cop.officer = null;
+            }
+            return;
+          }
+          cop.wait -= dt;
+          // a cop that can't get to you for ages takes another route in
+          cop.lost = d > 150 ? (cop.lost || 0) + dt : 0;
+          if (cop.lost > 12) { var s = farSpot(car, 420, 560); cop.x = s.x; cop.y = s.y; cop.lost = 0; }
+          if (d < 85 && Math.abs(car.v) < 60 && cop.wait <= 0 && clearLine(cop, car)) {
+            cop.v = 0;
+            var side = { x: cop.x - Math.sin(cop.a) * 20, y: cop.y + Math.cos(cop.a) * 20 };
+            if (solid(side.x, side.y, 5)) side = { x: cop.x, y: cop.y };
+            cop.officer = { x: side.x, y: side.y, down: 0, age: 0 };
+            return;
+          }
+          var t = aim(cop);
+          var turn = Math.atan2(t.y - cop.y, t.x - cop.x) - cop.a;
+          turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+          var want = d < 85 ? 0 : (Math.abs(turn) > 1 ? 80 : 190 + game.wanted * 15);
+          if (cop.back > 0) { cop.back -= dt; want = -80; turn = -turn; }
+          cop.v += (want - cop.v) * Math.min(1, 2.5 * dt);
+          cop.a += Math.max(-3.2 * dt, Math.min(3.2 * dt, turn));
+          var bumped = move(cop, Math.cos(cop.a) * cop.v * dt, Math.sin(cop.a) * cop.v * dt, 13);
+          cop.stuck = bumped && cop.back <= 0 ? cop.stuck + dt : 0;
+          if (cop.stuck > 0.6) { cop.back = 0.7; cop.stuck = 0; }
+          if (d < 28) car.v *= Math.pow(0.15, dt);
+        });
+        if (game.wanted) {
+          game.calm = near ? 0 : game.calm + dt;
+          if (game.calm > 7) { game.wanted = 0; game.hits = 0; game.cops = []; }
+        }
+      }
+
+      function box(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); }
+      function drawCar(c, body, police) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.a);
+        [[-14, -15], [7, -15], [-14, 10], [7, 10]].forEach(function (w) { box(w[0], w[1], 9, 5, "#111"); });
+        box(-19, -12, 38, 24, body);
+        box(2, -9, 8, 18, "#9fe0ff");
+        box(-13, -9, 6, 18, "#9fe0ff");
+        box(17, -10, 3, 5, "#fff6a0");
+        box(17, 5, 3, 5, "#fff6a0");
+        if (police) {
+          var flash = Math.floor(Date.now() / 200) % 2;
+          box(-5, -9, 6, 9, flash ? "#ff2020" : "#600");
+          box(-5, 0, 6, 9, flash ? "#006" : "#2060ff");
+        }
+        ctx.restore();
+      }
+      function drawPerson(p, shirt, hat) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (p.down > 0) ctx.scale(1.8, 0.6);
+        box(-7, -4, 14, 8, shirt);
+        ctx.fillStyle = hat || "#f1c27d";
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, 6.3);
+        ctx.fill();
+        ctx.restore();
+        if (p.down > 0) { ctx.fillStyle = "#fff"; ctx.font = "bold 12px system-ui"; ctx.fillText("ow", p.x - 7, p.y - 10); }
+      }
+      function banner(title, sub) {
+        box(0, 140, 640, 120, "rgba(0,0,0,0.75)");
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 40px system-ui";
+        ctx.fillText(title, 320, 195);
+        ctx.font = "16px system-ui";
+        ctx.fillText(sub, 320, 230);
+        ctx.textAlign = "left";
+      }
+      function draw() {
+        var car = game.car;
+        var camX = Math.max(0, Math.min(SIZE - 640, car.x - 320));
+        var camY = Math.max(0, Math.min(SIZE - 400, car.y - 200));
+        ctx.save();
+        ctx.translate(-camX, -camY);
+        box(0, 0, SIZE, SIZE, "#4a4d52");
+        ctx.strokeStyle = "#f2d14b";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([18, 16]);
+        for (var k = 0; k < 6; k++) {
+          var m = k * BLOCK + ROAD / 2;
+          ctx.beginPath();
+          ctx.moveTo(m, 0); ctx.lineTo(m, SIZE);
+          ctx.moveTo(0, m); ctx.lineTo(SIZE, m);
+          ctx.stroke();
+        }
+        for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) {
+          var x = i * BLOCK + ROAD, y = j * BLOCK + ROAD, w = BLOCK - ROAD;
+          box(x, y, w, w, "#b9b7ae");
+          box(x + 20, y + 20, w - 40, w - 40, ["#a8553f", "#4f7d96", "#7b8f4e", "#8a6a9c"][(i * 3 + j) % 4]);
+          box(x + 36, y + 36, w - 72, w - 72, "rgba(255,255,255,0.15)");
+        }
+        game.people.forEach(function (p) { drawPerson(p, p.shirt); });
+        game.cops.forEach(function (c) {
+          drawCar(c, "#f4f4f4", true);
+          if (c.officer) drawPerson(c.officer, "#1d3a8a", "#0b1a44");
+        });
+        drawCar(car, "#d61f1f");
+        ctx.restore();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 16px system-ui";
+        ctx.fillText("WANTED " + "★".repeat(game.wanted) + "☆".repeat(3 - game.wanted), 12, 24);
+        if (game.over) banner("BUSTED", "a cop got in your car. press R to try again");
+        else if (document.activeElement !== canvas) banner("PAUSED", "click here, then drive with WASD");
+      }
+      var lastFrame = 0;
+      function frame(now) {
+        var dt = Math.min(0.05, (now - lastFrame) / 1000 || 0);
+        lastFrame = now;
+        var w = document.getElementById("os-gta-win");
+        if (!w.classList.contains("open")) { running = false; return; }
+        if (!w.classList.contains("min")) {
+          if (document.activeElement === canvas) update(dt);
+          draw();
+        }
+        requestAnimationFrame(frame);
+      }
+      var running = false;
+      function startGta() {
+        newGame();
+        keys = {};
+        openApp("gta");
+        termIn.blur();
+        canvas.focus();
+        if (!running) { running = true; requestAnimationFrame(frame); }
+      }
+      // e.code keeps WASD in place on any keyboard layout
+      canvas.addEventListener("keydown", function (e) {
+        var k = e.code.replace("Key", "").toLowerCase();
+        if ("wasdr".indexOf(k) < 0 || k.length !== 1) return;
+        e.preventDefault();
+        keys[k] = true;
+        if (k === "r" && game.over) newGame();
+      });
+      canvas.addEventListener("keyup", function (e) { keys[e.code.replace("Key", "").toLowerCase()] = false; });
+      canvas.addEventListener("blur", function () { keys = {}; });
+      canvas.addEventListener("pointerdown", function () { canvas.focus(); });
+
+      termIn.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          pastAt = Math.max(0, Math.min(past.length, pastAt + (e.key === "ArrowUp" ? -1 : 1)));
+          termIn.value = past[pastAt] || "";
+          return;
+        }
+        if (e.key !== "Enter") return;
+        var line = termIn.value.trim();
+        termIn.value = "";
+        print("$ " + line);
+        if (line) {
+          past.push(line);
+          pastAt = past.length;
+          var name = line.split(/\s+/)[0];
+          var arg = line.slice(name.length).trim();
+          if (Object.prototype.hasOwnProperty.call(commands, name)) commands[name](arg);
+          else print(name + ": command not found");
+        }
+        termBody.scrollTop = termBody.scrollHeight;
+      });
+      termBody.addEventListener("click", function () {
+        if (!String(getSelection())) termIn.focus();
+      });
+      appButton("term").addEventListener("click", function () { termIn.focus(); });
+    })();
+  </script>
+</body>
+</html>
