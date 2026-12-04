@@ -702,7 +702,7 @@
             return (function next(n) {
               return findByPath(base + "/" + n).then(function (f) {
                 if (f) frames.push(f);
-                if (n < 12 && (f || n === 0)) return next(n + 1);
+                if (f && n < 60) return next(n + 1);
                 return frames;
               });
             })(0);
