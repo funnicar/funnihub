@@ -340,34 +340,31 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     }
 
-    <div class="float ask-section">
+<div class="float ask-section">
   <h1>Ask Me Questions</h1>
-  <p>Got something to ask me? Send me a message!</p>
+  <p>Got a question? Send it my way!</p>
 
   <form
     class="ask-form"
     action="https://formsubmit.co/verifunnicar@gmail.com"
     method="POST"
   >
-    <label for="ask-email">Your email address</label>
     <input
-      type="email"
-      id="ask-email"
-      name="email"
-      placeholder="you@example.com"
-      required
+      type="hidden"
+      name="_subject"
+      value="New FunniHub Question"
     >
 
     <label for="ask-subject">Subject</label>
     <input
       type="text"
       id="ask-subject"
-      name="_subject"
+      name="subject"
       placeholder="What's this about?"
       required
     >
 
-    <label for="ask-body">Body</label>
+    <label for="ask-body">Message</label>
     <textarea
       id="ask-body"
       name="message"
