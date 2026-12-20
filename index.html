@@ -6,6 +6,69 @@
   <title>FunniHub</title>
   <link rel="icon" id="favicon" href="/icon.png">
   <style>
+    /* ask me questions */
+.ask-section {
+  grid-column: 1 / -1;
+  padding: 20px;
+  color: #111;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.ask-section h1 {
+  margin: 0 0 8px;
+}
+
+.ask-section p {
+  margin-bottom: 16px;
+}
+
+.ask-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ask-form label {
+  font-weight: 700;
+}
+
+.ask-form input,
+.ask-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #999;
+  border-radius: 6px;
+  font: inherit;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.ask-form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.ask-form button {
+  align-self: flex-start;
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 24px;
+  color: white;
+  cursor: pointer;
+  border: 1px solid white;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at 50% 120%,
+    #ff2a2a,
+    #c40000 55%,
+    #7a0000
+  );
+  box-shadow: 0 2px 5px rgba(0,0,0,.5);
+}
+
+.ask-form button:hover {
+  filter: brightness(1.2);
+}
     html, body {
       margin: 0;
       min-height: 100%;
@@ -276,6 +339,53 @@
       border-radius: 10px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     }
+
+    <div class="float ask-section">
+  <h1>Ask Me Questions</h1>
+  <p>Got something to ask me? Send me a message!</p>
+
+  <form
+    class="ask-form"
+    action="https://formsubmit.co/verifunnicar@gmail.com"
+    method="POST"
+  >
+    <label for="ask-email">Your email address</label>
+    <input
+      type="email"
+      id="ask-email"
+      name="email"
+      placeholder="you@example.com"
+      required
+    >
+
+    <label for="ask-subject">Subject</label>
+    <input
+      type="text"
+      id="ask-subject"
+      name="_subject"
+      placeholder="What's this about?"
+      required
+    >
+
+    <label for="ask-body">Body</label>
+    <textarea
+      id="ask-body"
+      name="message"
+      placeholder="Write your question here..."
+      required
+    ></textarea>
+
+    <input
+      type="text"
+      name="_honey"
+      style="display:none"
+      tabindex="-1"
+      autocomplete="off"
+    >
+
+    <button type="submit">Send Question</button>
+  </form>
+</div>
 
     @media (max-width: 640px) {
       .page {
