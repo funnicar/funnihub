@@ -32,7 +32,8 @@
     }
     .toolbar a,
     .wp-toggle,
-    .click-btn {
+    .click-btn,
+    .ask-form button {
       position: relative;
       overflow: hidden;
       color: #fff;
@@ -47,7 +48,8 @@
     }
     .toolbar a::before,
     .wp-toggle::before,
-    .click-btn::before {
+    .click-btn::before,
+    .ask-form button::before {
       content: "";
       position: absolute;
       top: 1px;
@@ -60,7 +62,8 @@
     }
     .toolbar a:hover,
     .wp-toggle:hover,
-    .click-btn:hover {
+    .click-btn:hover,
+    .ask-form button:hover {
       filter: brightness(1.2);
     }
 
@@ -315,17 +318,13 @@
     .ask-form button {
       align-self: flex-start;
       font: inherit;
+      font-size: 1.3rem;
       font-weight: 700;
-      padding: 10px 24px;
-      color: white;
+      padding: 12px 40px;
       cursor: pointer;
-      border: 1px solid white;
-      border-radius: 999px;
-      background: radial-gradient(ellipse at 50% 120%, #ff2a2a, #c40000 55%, #7a0000);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
     }
-    .ask-form button:hover {
-      filter: brightness(1.2);
+    .ask-form button:active {
+      transform: translateY(2px);
     }
 
     /* phones: keep this after the other layout rules */
