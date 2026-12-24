@@ -6,69 +6,6 @@
   <title>FunniHub</title>
   <link rel="icon" id="favicon" href="/icon.png">
   <style>
-    /* ask me questions */
-.ask-section {
-  grid-column: 1 / -1;
-  padding: 20px;
-  color: #111;
-  background: rgba(255, 255, 255, 0.88);
-}
-
-.ask-section h1 {
-  margin: 0 0 8px;
-}
-
-.ask-section p {
-  margin-bottom: 16px;
-}
-
-.ask-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ask-form label {
-  font-weight: 700;
-}
-
-.ask-form input,
-.ask-form textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #999;
-  border-radius: 6px;
-  font: inherit;
-  background: rgba(255, 255, 255, 0.95);
-}
-
-.ask-form textarea {
-  min-height: 130px;
-  resize: vertical;
-}
-
-.ask-form button {
-  align-self: flex-start;
-  font: inherit;
-  font-weight: 700;
-  padding: 10px 24px;
-  color: white;
-  cursor: pointer;
-  border: 1px solid white;
-  border-radius: 999px;
-  background: radial-gradient(
-    ellipse at 50% 120%,
-    #ff2a2a,
-    #c40000 55%,
-    #7a0000
-  );
-  box-shadow: 0 2px 5px rgba(0,0,0,.5);
-}
-
-.ask-form button:hover {
-  filter: brightness(1.2);
-}
     html, body {
       margin: 0;
       min-height: 100%;
@@ -312,6 +249,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 12px;
     }
     .click-btn {
@@ -340,45 +278,57 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     }
 
-  <div class="clicker">
-    <button type="button" class="click-btn" id="click-btn">Click me</button>
-    <div class="click-count" id="click-count">You clicked it 0 times</div>
-  </div>
+    /* ask me questions */
+    .ask-section {
+      padding: 20px;
+      color: #111;
+      background: rgba(255, 255, 255, 0.88);
+    }
+    .ask-section h1 {
+      margin: 0 0 8px;
+    }
+    .ask-section p {
+      margin-bottom: 16px;
+    }
+    .ask-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ask-form label {
+      font-weight: 700;
+    }
+    .ask-form input,
+    .ask-form textarea {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #999;
+      border-radius: 6px;
+      font: inherit;
+      background: rgba(255, 255, 255, 0.95);
+    }
+    .ask-form textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+    .ask-form button {
+      align-self: flex-start;
+      font: inherit;
+      font-weight: 700;
+      padding: 10px 24px;
+      color: white;
+      cursor: pointer;
+      border: 1px solid white;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at 50% 120%, #ff2a2a, #c40000 55%, #7a0000);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+    .ask-form button:hover {
+      filter: brightness(1.2);
+    }
 
-  <div class="float ask-section">
-    <h1>Ask Me Questions</h1>
-    <p>Got a question? Send it my way!</p>
-
-    <form
-      class="ask-form"
-      action="https://formsubmit.co/verifunnicar@gmail.com"
-      method="POST"
-    >
-      <input type="hidden" name="_subject" value="New FunniHub Question">
-
-      <label for="ask-subject">Subject</label>
-      <input
-        type="text"
-        id="ask-subject"
-        name="subject"
-        placeholder="What's this about?"
-        required
-      >
-
-      <label for="ask-body">Message</label>
-      <textarea
-        id="ask-body"
-        name="message"
-        placeholder="Write your question here..."
-        required
-      ></textarea>
-
-      <input type="text" name="_honey" style="display:none" tabindex="-1">
-
-      <button type="submit">Send Question</button>
-    </form>
-  </div>
-
+    /* phones: keep this after the other layout rules */
     @media (max-width: 640px) {
       .page {
         grid-template-columns: 1fr;
@@ -414,22 +364,40 @@
     </div>
 
     <img class="float tall wide" src="/assets/wwyffh.gif" alt="wwyffh">
-
   </main>
 
   <video class="kitchengun-video" src="/assets/kitchengun.mp4" controls playsinline preload="metadata"></video>
 
-  
   <main class="page">
     <div class="float text">
       <h1>FunniOS</h1>
       <p>FunniOS 27.1 is my own OS I'm making, aimed for a January 2027 release. The minimum RAM is 27MB (yes that's the floor), but recommended is about 64MB. Minimum storage is 35MB. Recommended specs are 64/128, but minimum are 27/35. Releasing January 20, 2027.</p>
     </div>
 
-  <div class="clicker">
-    <button type="button" class="click-btn" id="click-btn">Click me</button>
-    <div class="click-count" id="click-count">You clicked it 0 times</div>
-  </div>
+    <div class="clicker">
+      <button type="button" class="click-btn" id="click-btn">Click me</button>
+      <div class="click-count" id="click-count">You clicked it 0 times</div>
+    </div>
+
+    <div class="float ask-section wide">
+      <h1>Ask Me Questions</h1>
+      <p>Got a question? Send it my way!</p>
+
+      <form class="ask-form" action="https://formsubmit.co/verifunnicar@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="New FunniHub Question">
+
+        <label for="ask-subject">Subject</label>
+        <input type="text" id="ask-subject" name="subject" placeholder="What's this about?" required>
+
+        <label for="ask-body">Message</label>
+        <textarea id="ask-body" name="message" placeholder="Write your question here..." required></textarea>
+
+        <input type="text" name="_honey" style="display:none" tabindex="-1">
+
+        <button type="submit">Send Question</button>
+      </form>
+    </div>
+  </main>
 
   <div class="yams">frutiger aero yams</div>
 
@@ -500,11 +468,11 @@
         item.classList.add("active");
         menu.classList.remove("open");
       }
-      function addItem(name, url) {
+      function addItem(name, entry) {
         var item = document.createElement("button");
         item.type = "button";
         item.textContent = name;
-        item.addEventListener("click", function () { setWallpaper(url, item); });
+        item.addEventListener("click", function () { setWallpaper(entry.url, item); });
         if (!menu.children.length) item.classList.add("active");
         menu.appendChild(item);
       }
@@ -515,7 +483,7 @@
       function add(name, url) {
         if (items[name]) { items[name].url = url; return; }
         items[name] = { url: url };
-        addItem(name, url);
+        addItem(name, items[name]);
       }
       Object.keys(known).forEach(function (k) { add(k, known[k]); });
 
