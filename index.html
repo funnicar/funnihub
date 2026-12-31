@@ -537,7 +537,7 @@
         // a fresh copy each time so fast clicks can overlap
         clickSound.cloneNode().play().catch(function () {});
         // 1 in 1225 chance
-        if (Math.random() < 1 / 1225) {
+        if (Math.random() < 1 / 122.5) {
           new Audio("/assets/weird.mp3").play().catch(function () {});
         }
       });
