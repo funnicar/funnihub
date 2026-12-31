@@ -540,6 +540,10 @@
         try { localStorage.setItem("funnihub-clicks", clicks); } catch (e) {}
         // a fresh copy each time so fast clicks can overlap
         clickSound.cloneNode().play().catch(function () {});
+        // 1 in 1225 chance
+        if (Math.random() < 1 / 1225) {
+          new Audio("/assets/weird.mp3").play().catch(function () {});
+        }
       });
     })();
   </script>
